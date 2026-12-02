@@ -29,18 +29,31 @@
       75%{width:88%}
       100%{width:100%}
     }
-    .music{margin-top:20px;font-size:15px;line-height:1.5}
-    .music button{margin-top:8px;padding:8px 16px;border:1px solid #ffffff55;border-radius:6px;background:#171717;color:white;cursor:pointer}
+    .music{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;width:290px;max-width:95vw;padding:9px 12px;background:rgba(10,10,10,.82);border:1px solid #b91c1c;border-radius:7px;text-align:center;pointer-events:auto;font-size:12px;box-shadow:0 3px 15px #0008}
+    #track{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+    .controls{display:flex;justify-content:center;gap:8px}
+    .music button{width:44px;height:30px;border:1px solid #ffffff33;border-radius:4px;background:#202020;color:white;cursor:pointer;pointer-events:auto;font-size:16px;touch-action:manipulation}
+    .music button:hover,.music button:focus{background:#a71920;outline:none}
+    .wrap,.bottom{pointer-events:none}
   </style>
 </head>
 <body>
+  <div class="music" role="region" aria-label="Lecteur de musique">
+    <div id="track"></div>
+    <div class="controls">
+      <button id="prev" type="button" title="Précédente" aria-label="Précédente">&#9198;</button>
+      <button id="toggle" type="button" title="Lecture" aria-label="Lecture">&#9654;</button>
+      <button id="next" type="button" title="Suivante" aria-label="Suivante">&#9197;</button>
+      <button id="sound" type="button" title="Couper le son" aria-label="Couper le son">&#128266;</button>
+    </div>
+  </div>
   <div class="wrap">
     <div class="content">
       <h1>NORDLIFE RP</h1>
       <div class="status">Connexion au serveur...</div>
       <div class="discord">Discord : <b>discord.gg/WHhbQDdwg</b></div>
       <div class="download-note">Désolé pour le long téléchargement des cartes Pokémon et Yu-Gi-Oh!<br>Ne vous inquiétez pas, cela se produit uniquement lors de votre première connexion au serveur.</div>
-      <div class="music"><div id="track"></div><button id="sound" type="button">Couper le son</button></div>
+
     </div>
   </div>
   <div class="bottom">
@@ -56,31 +69,49 @@
       ["pilote.mp3", "PLK feat. Hamza - Pilote"]
     ];
     var player = document.getElementById("player");
-    var button = document.getElementById("sound");
-    var current = -1;
-    var stopped = false;
+    var toggle = document.getElementById("toggle");
+    var sound = document.getElementById("sound");
+    var order = tracks.map(function(_, i) { return i; });
+    for (var i = order.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = order[i]; order[i] = order[j]; order[j] = temp;
+    }
+    var position = 0;
     player.volume = 0.2;
+    function updateToggle() {
+      toggle.textContent = player.paused ? "▶" : "Ⅱ";
+      toggle.title = player.paused ? "Lecture" : "Pause";
+      toggle.setAttribute("aria-label", toggle.title);
+    }
     function playTrack() {
       var result = player.play();
-      if (result && result.catch) result.catch(function() {
-        if (!stopped) button.textContent = "Activer la musique";
-      });
+      if (result && result.catch) result.catch(updateToggle);
     }
-    function nextTrack() {
-      var n;
-      do { n = Math.floor(Math.random() * tracks.length); } while (n === current);
-      current = n;
-      player.src = tracks[n][0];
-      document.getElementById("track").textContent = "Musique : " + tracks[n][1];
-      if (!stopped) playTrack();
+    function loadTrack() {
+      var track = tracks[order[position]];
+      player.src = track[0];
+      document.getElementById("track").textContent = "♫ " + track[1];
+      playTrack();
     }
-    player.addEventListener("playing", function() { button.textContent = "Couper le son"; });
-    player.addEventListener("ended", nextTrack);
-    button.addEventListener("click", function() {
-      if (player.paused) { stopped = false; playTrack(); }
-      else { stopped = true; player.pause(); button.textContent = "Activer la musique"; }
+    function move(step) {
+      position = (position + step + order.length) % order.length;
+      loadTrack();
+    }
+    player.addEventListener("playing", updateToggle);
+    player.addEventListener("pause", updateToggle);
+    player.addEventListener("ended", function() { move(1); });
+    toggle.addEventListener("click", function() {
+      if (player.paused) playTrack(); else player.pause();
     });
-    nextTrack();
+    document.getElementById("prev").addEventListener("click", function() { move(-1); });
+    document.getElementById("next").addEventListener("click", function() { move(1); });
+    sound.addEventListener("click", function() {
+      player.muted = !player.muted;
+      sound.textContent = player.muted ? "🔇" : "🔊";
+      sound.title = player.muted ? "Activer le son" : "Couper le son";
+      sound.setAttribute("aria-label", sound.title);
+    });
+    loadTrack();
   </script>
 </body>
 </html>
