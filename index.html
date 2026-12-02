@@ -66,7 +66,7 @@
       var temp = order[i]; order[i] = order[j]; order[j] = temp;
     }
     var position = 0;
-    player.volume = 0.03;
+    player.volume = 0.01;
     function playTrack() {
       var result = player.play();
       if (result && result.catch) result.catch(function() {});
