@@ -29,23 +29,14 @@
       75%{width:88%}
       100%{width:100%}
     }
-    .music{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;width:290px;max-width:95vw;padding:9px 12px;background:rgba(10,10,10,.82);border:1px solid #b91c1c;border-radius:7px;text-align:center;pointer-events:auto;font-size:12px;box-shadow:0 3px 15px #0008}
-    #track{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
-    .controls{display:flex;justify-content:center;gap:8px}
-    .music button{width:44px;height:30px;border:1px solid #ffffff33;border-radius:4px;background:#202020;color:white;cursor:pointer;pointer-events:auto;font-size:16px;touch-action:manipulation}
-    .music button:hover,.music button:focus{background:#a71920;outline:none}
+    .music{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;width:290px;max-width:95vw;padding:9px 12px;background:rgba(10,10,10,.82);border:1px solid #b91c1c;border-radius:7px;text-align:center;pointer-events:none;font-size:12px;box-shadow:0 3px 15px #0008}
+    #track{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:0}
     .wrap,.bottom{pointer-events:none}
   </style>
 </head>
 <body>
   <div class="music" role="region" aria-label="Lecteur de musique">
     <div id="track"></div>
-    <div class="controls">
-      <button id="prev" type="button" title="Précédente" aria-label="Précédente">&#9198;</button>
-      <button id="toggle" type="button" title="Lecture" aria-label="Lecture">&#9654;</button>
-      <button id="next" type="button" title="Suivante" aria-label="Suivante">&#9197;</button>
-      <button id="sound" type="button" title="Couper le son" aria-label="Couper le son">&#128266;</button>
-    </div>
   </div>
   <div class="wrap">
     <div class="content">
@@ -69,23 +60,16 @@
       ["pilote.mp3", "PLK feat. Hamza - Pilote"]
     ];
     var player = document.getElementById("player");
-    var toggle = document.getElementById("toggle");
-    var sound = document.getElementById("sound");
     var order = tracks.map(function(_, i) { return i; });
     for (var i = order.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var temp = order[i]; order[i] = order[j]; order[j] = temp;
     }
     var position = 0;
-    player.volume = 0.2;
-    function updateToggle() {
-      toggle.textContent = player.paused ? "▶" : "Ⅱ";
-      toggle.title = player.paused ? "Lecture" : "Pause";
-      toggle.setAttribute("aria-label", toggle.title);
-    }
+    player.volume = 0.1;
     function playTrack() {
       var result = player.play();
-      if (result && result.catch) result.catch(updateToggle);
+      if (result && result.catch) result.catch(function() {});
     }
     function loadTrack() {
       var track = tracks[order[position]];
@@ -97,20 +81,7 @@
       position = (position + step + order.length) % order.length;
       loadTrack();
     }
-    player.addEventListener("playing", updateToggle);
-    player.addEventListener("pause", updateToggle);
     player.addEventListener("ended", function() { move(1); });
-    toggle.addEventListener("click", function() {
-      if (player.paused) playTrack(); else player.pause();
-    });
-    document.getElementById("prev").addEventListener("click", function() { move(-1); });
-    document.getElementById("next").addEventListener("click", function() { move(1); });
-    sound.addEventListener("click", function() {
-      player.muted = !player.muted;
-      sound.textContent = player.muted ? "🔇" : "🔊";
-      sound.title = player.muted ? "Activer le son" : "Couper le son";
-      sound.setAttribute("aria-label", sound.title);
-    });
     loadTrack();
   </script>
 </body>
